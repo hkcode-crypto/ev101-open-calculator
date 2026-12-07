@@ -20,7 +20,7 @@ node --test
 - `plan`、`accounts`、`branches` 必填。固定戶口以角色標記；每個戶口提供 `personal` 及 `vip`，已知係零先填 0。分支 eV 唔好包含固定子戶口總數。
 - 每條普通分支用匿名 `id`；`zone` 代表當前位置，`allowedZones` 可限制合法位置（長度一即鎖定）。未提供 `zone` 嘅分支可以比較擺位，但唔可以當現有完整排線直接計數。
 - `placement` 可提供完整當前排線，例如 `[{"zone":"A","ids":["P1","P2"]},{"zone":"B","ids":["P3"]}]`，同一項入面嘅 ID 當一條合併分支。無提供時用各分支 `zone`，各自獨立。
-- `support` 可指定個人資格支援：例如 `{"MAIN":"A"}`，只適用自己組嘅兩個子戶口。當一個名額對兩個未合資格戶口而未指定時，直接計算會要求選擇，搜尋則分開比較。
+- `support` 可指定個人資格支援：例如 `{"MAIN":"A"}`，只適用自己組嘅兩個子戶口。當一個名額對兩個未合資格戶口而未指定時，直接計算會要求選擇，搜尋則分開比較。原擺位嘅收入只會列作 `currentScenarios`，`current` 同 `changeHKD` 留空（`null`），唔會當其中一個情境係已確認。輸出 `supportApplied` 列出實際獲支援嘅戶口，可有一個或兩個。
 - 2000EV 可以用 `xSide:"B"` 代表 X 喺 B 下；預設 A。可選 `other` 欄位：`sales3HKD`、`sales5HKD`、`sales10HKD`、`pioneer50`、`pioneer100`、`pioneer500`、`pioneer1000`。呢啲值固定，唔會隨排線改變。
 - 合併唔一定合法；只有已確認可以合併先用 `--merge`。預設試普通分支分開擺。程式預設最多測試 100,000 個組合（含資格選擇）；只有 `complete:true` 先可叫「喺設定範圍內最高」。出現 `complete:false` 就只係已試方案中最高。
 
