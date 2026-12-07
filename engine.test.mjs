@@ -63,3 +63,22 @@ test('optional commissions and pioneer payouts are additive and preserve core ra
   const x={...sample,other:{sales3HKD:7800,pioneer1000:1}};
   const r=calculate(x);near(r.coreUSD,calculate(sample).coreUSD);near(r.totalUSD-r.coreUSD,235);
 });
+
+test('unknown original support does not turn a hypothetical current payout into a gain',()=>{
+  const x=structuredClone(sample);x.accounts.MAIN.personal=30;x.accounts.A.personal=14;x.accounts.B.personal=0;
+  const r=optimize(x);
+  assert.equal(r.complete,true);assert.equal(r.current,null);assert.equal(r.currentSupportCompared,true);
+  assert.equal(r.best[0].changeHKD,null);
+  assert.deepEqual(r.currentScenarios.map(s=>s.supportApplied),[{MAIN:['A']},{MAIN:['B']}]);
+  near(r.currentScenarios[0].totalHKD,663.624);near(r.currentScenarios[1].totalHKD,86.58);
+  const confirmed=optimize({...x,support:{MAIN:'B'}});
+  near(confirmed.current.totalHKD,86.58);assert.equal(typeof confirmed.best[0].changeHKD,'number');
+});
+test('support output reports automatic recipients, not unused requests',()=>{
+  const x=structuredClone(sample);x.accounts.MAIN.personal=30;x.accounts.B.personal=0;x.support={MAIN:'A'};
+  const r=calculate(x);assert.deepEqual(r.supportApplied,{MAIN:['B']});assert.deepEqual(r.supportUsed,{MAIN:'B'});assert.equal(r.breakdown.B.eligible,true);
+  x.accounts.MAIN.personal=15;x.accounts.A.personal=0;
+  assert.deepEqual(calculate(x).supportApplied,{});assert.deepEqual(calculate(x).supportUsed,{});
+  x.accounts.MAIN.personal=45;
+  assert.deepEqual(calculate(x).supportApplied,{MAIN:['A','B']});
+});

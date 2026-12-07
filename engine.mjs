@@ -37,23 +37,25 @@ function prep(input){
 }
 function choices({plan,accounts,support},all){
   const out=Object.fromEntries(plan.nodes.map(n=>[n,accounts[n].personal>=15]));
-  const ambiguous=[];
+  const ambiguous=[], applied={};
   for(const [p,a,b] of plan.families){
     const needs=[a,b].filter(n=>!out[n]);
     const spare=Math.max(0,Math.floor(accounts[p].personal/15)-1);
-    if(spare>=needs.length)for(const n of needs)out[n]=true;
-    else if(spare===1&&needs.length===2){
-      if(own(support,p))out[support[p]]=true;
+    if(spare>=needs.length){
+      for(const n of needs)out[n]=true;
+      if(needs.length)applied[p]=needs;
+    }else if(spare===1&&needs.length===2){
+      if(own(support,p)){out[support[p]]=true;applied[p]=[support[p]];}
       else ambiguous.push([p,a,b]);
     }
   }
   if(ambiguous.length&&!all)throw new Error('請選擇額外 15 eV 支援：'+ambiguous.map(a=>a[0]).join(', '));
-  let variants=[{eligible:out,supportUsed:{}}];
-  for(const [p,a,b] of ambiguous)variants=variants.flatMap(v=>[a,b].map(n=>({eligible:{...v.eligible,[n]:true},supportUsed:{...v.supportUsed,[p]:n}})));
-  return variants.map(v=>({...v,supportUsed:{...support,...v.supportUsed}}));
+  let variants=[{eligible:out,supportApplied:applied}];
+  for(const [p,a,b] of ambiguous)variants=variants.flatMap(v=>[a,b].map(n=>({eligible:{...v.eligible,[n]:true},supportApplied:{...v.supportApplied,[p]:[n]}})));
+  return variants;
 }
 function evaluate(ctx,placement,qual){
-  const {plan,accounts,branches,sales,opening}=ctx,{eligible,supportUsed}=qual;
+  const {plan,accounts,branches,sales,opening}=ctx,{eligible,supportApplied}=qual;
   const seen=new Set(), lists=Object.fromEntries(plan.nodes.map(n=>[n,[accounts[n].vip].filter(v=>v>0)]));
   if(!Array.isArray(placement))throw new Error('placement 必須係列表');
   for(const {zone,ids} of placement){
@@ -84,7 +86,7 @@ function evaluate(ctx,placement,qual){
   }
   const coreUSD=Object.values(breakdown).reduce((s,n)=>s+n.qualifiedUSD,0);
   const totalUSD=coreUSD+sales+opening;
-  return {coreUSD,salesUSD:sales,pioneerUSD:opening,totalUSD,totalHKD:totalUSD*7.8,breakdown,supportUsed};
+  return {coreUSD,salesUSD:sales,pioneerUSD:opening,totalUSD,totalHKD:totalUSD*7.8,breakdown,supportApplied,supportUsed:Object.fromEntries(Object.entries(supportApplied).filter(([, children])=>children.length===1).map(([p, children])=>[p,children[0]]))};
 }
 const baseline=(ctx)=>[...ctx.branches.values()].filter(b=>b.zone!==undefined).map(b=>({zone:b.zone,ids:[b.id]}));
 export function calculate(input){
@@ -105,12 +107,11 @@ export function optimize(input,{allowMerge=false,limit=100000,top=3}={}){
     if(best.length>top)best.pop();
   };
   const currentPlacement=input.placement??baseline(ctx);
-  let current=null;
+  let current=null,currentScenarios=[];
   if(input.placement!==undefined || bs.every(b=>b.zone!==undefined)){
-    const baselineVariants=quals.map(q=>evaluate(ctx,currentPlacement,q)).sort((a,b)=>b.totalUSD-a.totalUSD);
-    current=baselineVariants[0];
-    // Only use a candidate consistent with allowMerge in the ranked search.
-    // An existing merged layout can still be shown as the baseline.
+    const variants=quals.map(q=>evaluate(ctx,currentPlacement,q));
+    if(variants.length===1)current=variants[0];
+    else currentScenarios=variants;
   }
   function visit(i){
     if(!complete)return;
@@ -135,5 +136,5 @@ export function optimize(input,{allowMerge=false,limit=100000,top=3}={}){
     }
   }
   visit(0);
-  return {complete,tested,allowMerge,current,currentSupportCompared:current!==null&&quals.length>1,best:best.map(b=>({...b,changeHKD:current?b.result.totalHKD-current.totalHKD:null}))};
+  return {complete,tested,allowMerge,current,currentScenarios,currentSupportCompared:currentScenarios.length>1,best:best.map(b=>({...b,changeHKD:current?b.result.totalHKD-current.totalHKD:null}))};
 }
