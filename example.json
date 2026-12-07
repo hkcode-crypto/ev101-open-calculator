@@ -1,0 +1,34 @@
+{
+  "plan": "1000EV",
+  "accounts": {
+    "MAIN": {
+      "personal": 15,
+      "vip": 0
+    },
+    "A": {
+      "personal": 15,
+      "vip": 0
+    },
+    "B": {
+      "personal": 15,
+      "vip": 0
+    }
+  },
+  "branches": [
+    {
+      "id": "P1",
+      "ev": 1200,
+      "zone": "A"
+    },
+    {
+      "id": "P2",
+      "ev": 800,
+      "zone": "A"
+    },
+    {
+      "id": "P3",
+      "ev": 300,
+      "zone": "B"
+    }
+  ]
+}
