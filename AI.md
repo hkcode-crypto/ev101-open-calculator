@@ -1,5 +1,7 @@
 # 畀 AI：由 Business Status 截圖到排線比較
 
+除咗排線，如果你仲有銷售單、獎金單或每日／每週更新，先睇 [單據、佣金同月帳指引](AI-MONTHLY.md)。Business Status 係月內累計，唔可以將今次同上次快照加埋。
+
 可直接貼呢句畀 AI：「跟呢份 AI.md 讀我提供嘅 Business Status 截圖，先核對數值和固定戶口關係，再執行排線搜尋，列現有收入、最佳已驗證擺位、收益差額和限制。唔好猜缺漏數字，唔好將截圖上傳 GitHub。」
 
 1. 讀每張圖嘅 Current Account ID、Personal、VIP、Branch Account ID、Current Month’s eVolume。同一戶口跨頁可合併；相同分支重複記錄只計一次，有矛盾請人核對，唔好取大或當零。避免公開或記錄完整 BO 號。
